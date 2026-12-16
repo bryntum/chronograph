@@ -21,9 +21,11 @@
   "license": "MIT",
   "dependencies": {
     "esm": "^3.2.25",
-    "tslib": "^1.9.3"
+    "tslib": "^1.9.3",
+    "glob": ">=14.0.6"
   },
   "devDependencies": {
+    "glob": ">=14.0.6",
     "cytoscape": "3.14.1",
     "dagre": "^0.8.5",
     "klayjs": "^0.4.1",
