@@ -427,7 +427,10 @@ export class ChronoGraph extends Base {
     branch (config? : Partial<this>) : this {
         const Constructor = this.constructor as (typeof ChronoGraph)
 
-        return Constructor.new(Object.assign({}, config, { baseRevision : this.baseRevision })) as this
+        // a branch keeps the self-dependency rule of its graph, an explicit value in `config` still wins
+        return Constructor.new(Object.assign(
+            { autoSelfDependency : this.autoSelfDependency }, config, { baseRevision : this.baseRevision }
+        )) as this
     }
 
 

@@ -308,6 +308,13 @@ export class SetSelfDependentEffect extends Effect {
  */
 export const SetSelfDependent = (selfDependent : SelfDependencyType) : SetSelfDependentEffect => SetSelfDependentEffect.new({ selfDependent })
 
+/**
+ * Shared [[SetSelfDependentEffect]] instances, to avoid an allocation per calculation
+ */
+export const SetSelfDependentOn : SetSelfDependentEffect     = SetSelfDependent(SelfDependencyType.On)
+export const SetSelfDependentOff : SetSelfDependentEffect    = SetSelfDependent(SelfDependencyType.Off)
+export const SetSelfDependentAuto : SetSelfDependentEffect   = SetSelfDependent(SelfDependencyType.Auto)
+
 //---------------------------------------------------------------------------------------------------------------------
 export const HasRemovedEntitySymbol    = Symbol('HasRemovedEntitySymbol')
 

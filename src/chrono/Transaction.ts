@@ -911,10 +911,7 @@ export class Transaction extends Base {
             case SelfDependencyType.On :
                 this.candidate.selfDependent.add(identifier)
                 break
-            case SelfDependencyType.Off :
-                this.candidate.selfDependent.delete(identifier)
-                break
-            case SelfDependencyType.Auto :
+            case SelfDependencyType.Auto : {
                 //--------------------
                 let ignoreSelfDependency : boolean = false
 
@@ -929,6 +926,11 @@ export class Transaction extends Base {
 
                     if (!ignoreSelfDependency) this.candidate.selfDependent.add(identifier)
                 }
+                break
+            }
+            // `Off`, or no value with `autoSelfDependency` disabled. Deleting also drops an `On` from a restarted epoch
+            default :
+                this.candidate.selfDependent.delete(identifier)
         }
     }
 

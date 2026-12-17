@@ -79,7 +79,8 @@ class Quark extends base {
 
     promise         : Promise<any>      = undefined
 
-    selfDependent   : SelfDependencyType
+    // initialised to keep the hidden class of the quarks stable, a lazily added property slows down the hot paths
+    selfDependent   : SelfDependencyType = undefined
 
     get level () : number {
         return this.identifier.level
@@ -120,6 +121,8 @@ class Quark extends base {
         if (this.edgesFlow < 0) this.edgesFlow = 0
 
         this.usedProposedOrPrevious          = false
+        // the calculation restarts, the value set by `SetSelfDependent` in the previous attempt does not apply
+        this.selfDependent                   = undefined
 
         this.cleanupCalculation()
         // if there's no value, then generally should be no outgoing edges
