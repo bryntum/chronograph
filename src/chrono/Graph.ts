@@ -22,6 +22,8 @@ import {
     ProposeCountOfEffect,
     ProposeCountOfSymbol,
     ProposedArgumentsOfSymbol,
+    ProposedNotPreviousValueOfEffect,
+    ProposedNotPreviousValueOfSymbol,
     ProposedOrPreviousSymbol,
     ProposedOrPreviousValueOfSymbol,
     ProposedValueOfEffect,
@@ -1151,7 +1153,19 @@ export class ChronoGraph extends Base {
 
         const quark     = transaction.entries.get(source)
 
-        return quark ? quark.hasProposedValue() && quark.writtenValue !== undefined && !quark.proposedIsPrevious : false
+        return quark ? quark.hasProposedNotPreviousValue() : false
+    }
+
+
+    [ProposedNotPreviousValueOfSymbol] (effect : ProposedNotPreviousValueOfEffect, transaction : Transaction) : any {
+        const activeEntry   = transaction.getActiveEntry()
+        const source        = effect.identifier
+
+        transaction.addEdge(source, activeEntry, EdgeTypePast)
+
+        const quark     = transaction.entries.get(source)
+
+        return quark?.hasProposedNotPreviousValue() ? quark.getProposedValue(transaction) : undefined
     }
 
 

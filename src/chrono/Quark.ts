@@ -309,6 +309,12 @@ class Quark extends base {
     }
 
 
+    // Written in this transaction, not a previous value kept as the proposed one
+    hasProposedNotPreviousValue () : boolean {
+        return this.hasProposedValue() && this.writtenValue !== undefined && !this.proposedIsPrevious
+    }
+
+
     getProposedValue (transaction : Transaction) : any {
         if (this.needToBuildProposedValue) {
             this.proposedValue              = this.identifier.buildProposedValue.call(this.identifier.context || this.identifier, this.identifier, this, transaction)

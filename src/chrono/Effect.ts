@@ -221,6 +221,22 @@ export const HasProposedNotPreviousValue = (identifier : Identifier) : HasPropos
 
 
 //---------------------------------------------------------------------------------------------------------------------
+export const ProposedNotPreviousValueOfSymbol    = Symbol('ProposedNotPreviousValueOfSymbol')
+
+export class ProposedNotPreviousValueOfEffect extends Effect {
+    handler         : symbol    = ProposedNotPreviousValueOfSymbol
+
+    identifier      : Identifier
+}
+
+/**
+ * The value written to the identifier in this transaction (the condition of [[HasProposedNotPreviousValue]]), or
+ * `undefined` if nothing is written. A written `null` is returned as `null`.
+ */
+export const ProposedNotPreviousValueOf = (identifier : Identifier) : ProposedNotPreviousValueOfEffect => ProposedNotPreviousValueOfEffect.new({ identifier })
+
+
+//---------------------------------------------------------------------------------------------------------------------
 export const ProposedOrPreviousValueOfSymbol    = Symbol('ProposedOrPreviousValueOfSymbol')
 
 export class ProposedOrPreviousValueOfEffect extends Effect {
