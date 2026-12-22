@@ -13,6 +13,27 @@ export enum EdgeType {
     Past        = 2
 }
 
+/**
+ * Enumerates possible values of Quark#selfDependent
+ *
+ */
+export enum SelfDependencyType {
+    /**
+     * The Quark is self-dependent and will be re-validated automatically on the next transaction
+     */
+    On = 1,
+    /**
+     * The Quark is NOT self-dependent and won't be re-validated automatically on the next transaction
+     * until some of values it depends on gets changed
+     */
+    Off = 0,
+    /**
+     * Backward compatible mode when the quark is treated as self-dependent if it used its proposed
+     * value when calculation but the resulting value does not match the proposed one
+     */
+    Auto = -1
+}
+
 // TODO: combine all boolean flags into single SMI bitmap (field & 8 etc)
 
 export type OriginId    = number
@@ -58,6 +79,8 @@ class Quark extends base {
 
     promise         : Promise<any>      = undefined
 
+    // initialised to keep the hidden class of the quarks stable, a lazily added property slows down the hot paths
+    selfDependent   : SelfDependencyType = undefined
 
     get level () : number {
         return this.identifier.level
@@ -98,6 +121,8 @@ class Quark extends base {
         if (this.edgesFlow < 0) this.edgesFlow = 0
 
         this.usedProposedOrPrevious          = false
+        // the calculation restarts, the value set by `SetSelfDependent` in the previous attempt does not apply
+        this.selfDependent                   = undefined
 
         this.cleanupCalculation()
         // if there's no value, then generally should be no outgoing edges
@@ -281,6 +306,12 @@ class Quark extends base {
 
     hasProposedValueInner () : boolean {
         return this.proposedValue !== undefined
+    }
+
+
+    // Written in this transaction, not a previous value kept as the proposed one
+    hasProposedNotPreviousValue () : boolean {
+        return this.hasProposedValue() && this.writtenValue !== undefined && !this.proposedIsPrevious
     }
 
 

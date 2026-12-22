@@ -1,6 +1,7 @@
 import { Base } from "../class/Base.js"
 import { prototypeValue } from "../util/Helpers.js"
 import { Identifier } from "./Identifier.js"
+import { SelfDependencyType } from "./Quark.js"
 
 //---------------------------------------------------------------------------------------------------------------------
 export const BreakCurrentStackExecution    = Symbol('BreakCurrentStackExecution')
@@ -220,6 +221,22 @@ export const HasProposedNotPreviousValue = (identifier : Identifier) : HasPropos
 
 
 //---------------------------------------------------------------------------------------------------------------------
+export const ProposedNotPreviousValueOfSymbol    = Symbol('ProposedNotPreviousValueOfSymbol')
+
+export class ProposedNotPreviousValueOfEffect extends Effect {
+    handler         : symbol    = ProposedNotPreviousValueOfSymbol
+
+    identifier      : Identifier
+}
+
+/**
+ * The value written to the identifier in this transaction (the condition of [[HasProposedNotPreviousValue]]), or
+ * `undefined` if nothing is written. A written `null` is returned as `null`.
+ */
+export const ProposedNotPreviousValueOf = (identifier : Identifier) : ProposedNotPreviousValueOfEffect => ProposedNotPreviousValueOfEffect.new({ identifier })
+
+
+//---------------------------------------------------------------------------------------------------------------------
 export const ProposedOrPreviousValueOfSymbol    = Symbol('ProposedOrPreviousValueOfSymbol')
 
 export class ProposedOrPreviousValueOfEffect extends Effect {
@@ -286,6 +303,33 @@ export type ProgressNotificationEffect = {
 
     phase           : string
 }
+
+/**
+ * Symbol for [[SetSelfDependentEffect]] handler
+ */
+export const SetSelfDependentSymbol = Symbol('SetSelfDependentSymbol')
+
+/**
+ * Effect that establishes the active entry Quark#selfDependent
+ * to the provided value
+ */
+export class SetSelfDependentEffect extends Effect {
+    handler       : symbol = SetSelfDependentSymbol
+    selfDependent : SelfDependencyType
+}
+
+/**
+ * Creates [[SetSelfDependentEffect]] instance with the provided `selfDependent` value
+ * @param selfDependent `selfDependent` value for the active entry
+ */
+export const SetSelfDependent = (selfDependent : SelfDependencyType) : SetSelfDependentEffect => SetSelfDependentEffect.new({ selfDependent })
+
+/**
+ * Shared [[SetSelfDependentEffect]] instances, to avoid an allocation per calculation
+ */
+export const SetSelfDependentOn : SetSelfDependentEffect     = SetSelfDependent(SelfDependencyType.On)
+export const SetSelfDependentOff : SetSelfDependentEffect    = SetSelfDependent(SelfDependencyType.Off)
+export const SetSelfDependentAuto : SetSelfDependentEffect   = SetSelfDependent(SelfDependencyType.Auto)
 
 //---------------------------------------------------------------------------------------------------------------------
 export const HasRemovedEntitySymbol    = Symbol('HasRemovedEntitySymbol')

@@ -13,6 +13,7 @@ import {
     HasProposedNotPreviousValueSymbol,
     HasProposedValueEffect,
     HasProposedValueSymbol,
+    HasRemovedEntitySymbol,
     OwnIdentifierSymbol,
     OwnQuarkSymbol,
     PreviousValueOfEffect,
@@ -21,20 +22,23 @@ import {
     ProposeCountOfEffect,
     ProposeCountOfSymbol,
     ProposedArgumentsOfSymbol,
+    ProposedNotPreviousValueOfEffect,
+    ProposedNotPreviousValueOfSymbol,
     ProposedOrPreviousSymbol,
     ProposedOrPreviousValueOfSymbol,
     ProposedValueOfEffect,
     ProposedValueOfSymbol,
     RejectEffect,
     RejectSymbol,
+    SetSelfDependentSymbol,
+    SetSelfDependentEffect,
     TransactionSymbol,
     UnsafePreviousValueOfSymbol,
     UnsafeProposedOrPreviousValueOfSymbol,
     WriteEffect,
     WriteSeveralEffect,
     WriteSeveralSymbol,
-    WriteSymbol,
-    HasRemovedEntitySymbol
+    WriteSymbol
 } from "./Effect.js"
 import {
     CalculatedValueGen,
@@ -176,6 +180,13 @@ export class ChronoGraph extends Base {
     onWriteDuringCommit     : 'throw' | 'warn' | 'ignore' = 'throw'
 
     onComputationCycle      : 'throw' | 'warn' | 'reject' | 'ignore' | 'effect' = 'throw'
+
+    /**
+     * If this option is enabled with `true` value (default), an atom that used `ProposedOrPrevious` and was calculated
+     * to a value different from the proposed one is treated as self-dependent automatically and recalculated in the next transaction.
+     * With `false` value only the atoms yielding [[SetSelfDependent]] effect are self-dependent.
+     */
+    autoSelfDependency      : boolean           = true
 
     transactionClass        : typeof Transaction    = Transaction
 
@@ -418,7 +429,10 @@ export class ChronoGraph extends Base {
     branch (config? : Partial<this>) : this {
         const Constructor = this.constructor as (typeof ChronoGraph)
 
-        return Constructor.new(Object.assign({}, config, { baseRevision : this.baseRevision })) as this
+        // a branch keeps the self-dependency rule of its graph, an explicit value in `config` still wins
+        return Constructor.new(Object.assign(
+            { autoSelfDependency : this.autoSelfDependency }, config, { baseRevision : this.baseRevision }
+        )) as this
     }
 
 
@@ -1139,7 +1153,19 @@ export class ChronoGraph extends Base {
 
         const quark     = transaction.entries.get(source)
 
-        return quark ? quark.hasProposedValue() && quark.writtenValue !== undefined && !quark.proposedIsPrevious : false
+        return quark ? quark.hasProposedNotPreviousValue() : false
+    }
+
+
+    [ProposedNotPreviousValueOfSymbol] (effect : ProposedNotPreviousValueOfEffect, transaction : Transaction) : any {
+        const activeEntry   = transaction.getActiveEntry()
+        const source        = effect.identifier
+
+        transaction.addEdge(source, activeEntry, EdgeTypePast)
+
+        const quark     = transaction.entries.get(source)
+
+        return quark?.hasProposedNotPreviousValue() ? quark.getProposedValue(transaction) : undefined
     }
 
 
@@ -1186,6 +1212,12 @@ export class ChronoGraph extends Base {
         return quark && !quark.isShadow() ?
             // @ts-ignore
             quark.proposeCount : undefined
+    }
+
+    [SetSelfDependentSymbol] (effect : SetSelfDependentEffect, transaction : Transaction) : any {
+        const activeEntry = transaction.getActiveEntry()
+
+        activeEntry.selfDependent = effect.selfDependent
     }
 
     [HasRemovedEntitySymbol] (effect : ProposeCountOfEffect, transaction : Transaction) : boolean {
